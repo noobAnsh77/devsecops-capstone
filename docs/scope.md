@@ -1,8 +1,8 @@
 # Capstone Scope
 
-
 ## What it does
-An API that allows users to register with email verification, log in, and upload, view, or delete their own profile photos through dedicated API endpoints."
+An API that allows users to register with email verification, log in, and upload, view, or delete their own profile photos through dedicated API endpoints.
+
 ## Actors
 - **Anonymous visitor** — can call register, login, verify-email, forgot-password only. No access to any user data.
 - **Registered, unverified user** — account exists but cannot log in until email is verified.
@@ -10,15 +10,21 @@ An API that allows users to register with email verification, log in, and upload
 - Ownership rule: identity is taken from the JWT only; no user can read or modify another user's data.
 
 ## Endpoints
-for registration = /api/xe/register post method here name , email , password thing will be taken in name only alpha numeric allow no extra space or extra character and not more than 12 
-for verify email = /api/xe/verify/me get method here in emaail magic link will come need to open in browser if new come old expier otherwise expire in 600 sec anyways 
-for login = /api/xe/login post method
-for forget password = /api/xe/forget post method ,  when forget hit from application before login  
-for chnage password = /api/xe/newpasswd post method , user will get email and got magic link open got screen to set new pass 
-for view  = /api/xe/me get method
-for upload = /api/xe/me/photo post method
-for logout = /api/xe/me/logout post 
-for delete = /api/xe/me/delete in delete method only 
+
+| Method | Path | Auth | Purpose |
+|---|---|---|---|
+| GET | /health | None | Liveness check |
+| POST | /api/xe/register | None | Register with name, email, password |
+| GET | /api/xe/verify/me | Magic-link token | Verify email via single-use magic link |
+| POST | /api/xe/login | None | Authenticate and issue JWT |
+| POST | /api/xe/forget | None | Send password-reset magic link |
+| POST | /api/xe/newpasswd | Magic-link token | Set new password from reset link |
+| POST | /api/xe/me/logout | JWT | Invalidate current JWT |
+| GET | /api/xe/me | JWT | View own profile photo |
+| POST | /api/xe/me/photo | JWT | Upload own profile photo |
+| DELETE | /api/xe/me/photo | JWT | Delete own profile photo |
+
+## Rules
 - Registration must accept name, email, and password.
 - Name must be alphanumeric, with a maximum of 12 characters. Spaces and special characters are not allowed.
 - Email verification and password reset must use single-use magic links that expire after 600 seconds. Generating a new link must invalidate the previous link.
@@ -35,22 +41,26 @@ for delete = /api/xe/me/delete in delete method only
 - The /api/xe/me endpoint must retrieve the user's own profile photo based on the identity extracted from the validated JWT.
 - Ownership validation must be performed server-side for all profile photo operations.
 - Users must not be able to access or perform any CRUD operations on another user's data.
+- Rate limits: login, register, forget, and verify must be limited per IP and per email (e.g. 5–10 requests/min). Token attempts must be capped per IP/email. JWT-protected endpoints must also be rate-limited per authenticated user.
+
 ## Data
 user_id, name, email, password_hash, photo file, object key (server-generated UUID — client filename never stored), content_type, file_size, created_at/updated_at, account_status, verified_at, verification/reset token hash + expiry, JWT.
+
 ## Data classification & compliance
-email its personal email only and its required to indentify the user and later torubleshot or resolving customer issue , hash password of customer but there is no api which return the hash passeord or anything , file name , image  this both are getting saved but its will not contain the exif too we will strip it  but there is no optonn to get other data and no payment related daata is there 
-Compliance: DPDP Act 2023 (India) / GDPR → delete on request (we have delete apis/api/xe/me/delete  ), retention period, encryption at rest + in transit, data minimisation.
+- Personal: email, name, photo
+- Credential/Restricted: password_hash, token hash, JWT
+- Internal: user_id, object_key, content_type, file_size, timestamps, account_status, verified_at
+- EXIF stripped from uploaded images; password hash never returned or logged; PCI not applicable.
+- Compliance: DPDP Act 2023 (India) / GDPR → delete on request (photo via DELETE /api/xe/me/photo), retention period, encryption at rest + in transit, data minimisation.
+
 ## Stack & deployment
-API: FastAPI (Python 3.12)
-DB: PostgreSQL — single database; users table holds email + password hash
-Image storage: private object storage; served only to owner
-Email: SendGrid (dev: Mailpit)
-Auth: JWT — 30 min expiry, no refresh token
-Deployment: Docker → kind → Terraform/AWS
-CI: GitHub Actions
-## Rules
-All endpoint must be implemented the rate limit on the session like if a apis is handled on jwt so on jwt rate limit be there like session wise 
-magic link will be 1 time use 
+- API: FastAPI (Python 3.12)
+- DB: PostgreSQL — single database; users table holds email + password hash
+- Image storage: private object storage; served only to owner
+- Email: SendGrid (dev: Mailpit)
+- Auth: JWT — 30 min expiry, no refresh token
+- Deployment: Docker → kind → Terraform/AWS
+- CI: GitHub Actions
 
 ## Out of scope
 no social login, no video, no multiple photos/albums, no SVG (PNG/JPG only), no public profile pages, no admin panel, no mobile app.
