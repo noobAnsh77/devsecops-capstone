@@ -12,20 +12,25 @@ Mapped to the Profile Photo Upload API (`docs/scope.md`), ASVS v5.0.0, L1 and L2
 V1.1 Encoding and Sanitization Architecture
 ID : 1.1.1
 REQUIRMENT:
-Support plain text , url encoded and base 64 encoded.
-decoded one time only
+Input is decoded/unescaped into canonical form exactly once, before validation; never decoded again after
 HOW VERIFIED: from api test & source code review 
 WHAT PROVES IT: for prove we can see code or live test with this like api level 
 
 ID:1.1.2
 REQUIRMENT:
-PERFORM OUTPUT ENCODING OF USER INPUT FROM <b>ansh</b> to proper
+Output encoding and escaping as final step before the interpreter, or by the interpreter itself
 HOW VERIFIED: from api test & source code review 
 WHAT PROVES IT: for prove we can see code or live test with this like api level 
 
 ID:1.2.1 
 Requirment :
-Output should be porper for all format like for json , html , and xml 
+Output encoding for HTTP response / HTML / XML is relevant to context: HTML elements, attributes, comments, CSS, HTTP header fields"
+HOW VERIFIED: from api test & source code review 
+WHAT PROVES IT: for prove we can see code or live test with this like api level 
+
+ID 1.2.4
+Requirment :
+protected from SQL Injection and other database injection attacks.
 HOW VERIFIED: from api test & source code review 
 WHAT PROVES IT: for prove we can see code or live test with this like api level 
 
@@ -37,7 +42,7 @@ WHAT PROVES IT: for prove we can see code or live test with this like api level
 
 ID 1.2.9
 Requirment :
-no extra space , no speical character allowed or anything. 
+Application escapes special characters in regular expressions to prevent metacharacter misinterpretation. 
 HOW VERIFIED: from api test & source code review 
 WHAT PROVES IT: for prove we can see code or live test with this like api level 
 
@@ -49,7 +54,7 @@ WHAT PROVES IT: for prove we can see code or live test with this like api level
 
 ID 1.3.4
 Requirment :
-Dont allow svg only allow png , jpg.
+SVG not accepted; PNG/JPG only → no scriptable SVG can enter.
 HOW VERIFIED: from api test & source code review 
 WHAT PROVES IT: for prove we can see code or live test with this like api level 
 
