@@ -4,7 +4,7 @@
 OWASP ASVS v5.0.0 — Level 2 (cumulative L1 + L2)
 
 ## Why Level 2
-one or two sentences: handles credentials, PII and user-uploaded files; L1 too weak for auth/access-control/file-upload; L3 overkill — no financial/health data, no privileged admin surface>
+handles credentials, PII and user-uploaded files; L1 too weak for auth/access-control/file-upload; L3 overkill — no financial/health data, no privileged admin surface only view , upload delete 
 
 ## Scope
 Mapped to the Profile Photo Upload API (`docs/scope.md`), ASVS v5.0.0, L1 and L2 requirements only.
@@ -58,14 +58,35 @@ SVG not accepted; PNG/JPG only → no scriptable SVG can enter.
 HOW VERIFIED: from api test & source code review 
 WHAT PROVES IT: for prove we can see code or live test with this like api level 
 
-ID 1.3.7
-Requirment :
- during template creation must be sanitized or strictly validated.
-HOW VERIFIED: from api test & source code review 
-WHAT PROVES IT: for prove we can see code or live test with this like api level 
+
 
 ID 1.3.11
 Requirment :
  sanitizes user input before passing to mail systems to protect against SMTP
 HOW VERIFIED: from api test & source code review 
 WHAT PROVES IT: for prove we can see code or live test with this like api level 
+
+
+## NOT APPLICABLE CHECKS
+1.2.2
+1.2.3
+1.2.6
+1.2.7
+1.2.8
+1.2.10
+1.3.7
+1.4.1
+1.4.2
+1.4.3
+1.3.1
+1.3.2
+1.3.5
+1.3.6
+1.3.7
+1.3.8
+1.3.9
+1.3.10
+1.3.12
+1.5.1
+1.5.2
+1.5.3
