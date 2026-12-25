@@ -4,7 +4,7 @@
 ## What it does
 An Application functionality where users register, log in, and upload/view/delete their own profile photo."
 ## Actors
-user need to register without registration no data view to anyone and once registration done verification done then login done then only view , upload , delete only to own profile view no opiotn to view other or do any crud thing and once login done its will be valid for 30 min session but if any user did logout then it will be sesion terminate at spot . 
+user need to register without registration no data view to anyone and once registration done verification done then login done then only view , upload , delete only to own profile view no option to view other or do any crud thing and once login done its will be valid for 30 min session but if any user did logout then it will be sesion terminate at spot . 
 ## Endpoints
 for registration = /api/xe/register post method
 for verify email = /api/xe/verify/me post method
@@ -20,8 +20,8 @@ all will use only https and thoese will be only the aloow method like in edit i 
 ## Data
 email , hash password , file name , image 
 ## Data classification & compliance
-here only file name and image no payment realted sensitive data no sar dl or pci related 
+email its personal email only and its required to indentify the user and later torubleshot or resolving customer issue , hash password of customer but there is no api which return the hash passeord or anything , file name , image  this both are getting saved but its will only contain the exif but there is no optonn to get other data and no payment related daata is there 
 ## Stack & deployment
-faster api , db , storage for image , semgrid for emwail stuffs , 
+fasteapi , db , storage for image different storage for password and different for email no mix , semgrid for email stuffs , jwt setup 
 ## Out of scope
 no social link , no video , no multi image , no link , no other than png and jpg no svg and stuffs 
