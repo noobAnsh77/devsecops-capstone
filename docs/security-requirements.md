@@ -75,6 +75,21 @@ Mapped to the Profile Photo Upload API (`docs/scope.md`), ASVS v5.0.0, L1 and L2
 | 6.4.1 | System-generated activation codes/magic links are securely random (CSPRNG), expire after a short time or after use, and cannot become the long-term password | 1 | Test + code review | `secrets.token_urlsafe(32)`; 600 s expiry; single-use; reissue invalidates old token |
 | 6.4.2 | No password hints or knowledge-based authentication (secret questions) | 1 | Code review | Feature not implemented |
 | 6.4.3 | Secure forgot-password reset process that does not bypass enabled MFA | 2 | Test | `/api/xe/forget` → magic link → `/api/xe/newpasswd`; single-use 600 s token; old token invalidated |
+
+### V6 — Not applicable
+
+| IDs | Reason |
+|---|---|
+| 6.1.3 | Single authentication pathway (password login) — nothing else to document |
+| 6.2.6, 6.2.7 | Browser form/UI requirements (password masking, paste allowed) — API only, no frontend |
+| 6.3.4 | Single authentication pathway — no alternate paths exist |
+| 6.4.4 | No MFA factor to lose |
+| 6.4.5, 6.4.6 | L3 — outside our L2 level |
+| 6.5.x | No MFA — no lookup secrets, TOTP or OOB codes |
+| 6.6.1, 6.6.2, 6.6.3, 6.6.4 | No OOB authentication factor; email magic link is used for verification/reset, not as a login factor |
+| 6.7.1, 6.7.2 | L3 — outside our L2 level |
+| 6.8.1, 6.8.2, 6.8.3 | No external identity provider or federation (JWT is our own session token — see V9) |
+
 ## V7 — Session Management
 
 | ID | Requirement (short) | Level | How verified | What proves it |
@@ -140,20 +155,6 @@ Mapped to the Profile Photo Upload API (`docs/scope.md`), ASVS v5.0.0, L1 and L2
 | IDs | Reason |
 |---|---|
 | 9.2.4 | Single issuer with single audience — no shared private key across audiences |
-
-### V6 — Not applicable
-
-| IDs | Reason |
-|---|---|
-| 6.1.3 | Single authentication pathway (password login) — nothing else to document |
-| 6.2.6, 6.2.7 | Browser form/UI requirements (password masking, paste allowed) — API only, no frontend |
-| 6.3.4 | Single authentication pathway — no alternate paths exist |
-| 6.4.4 | No MFA factor to lose |
-| 6.4.5, 6.4.6 | L3 — outside our L2 level |
-| 6.5.x | No MFA — no lookup secrets, TOTP or OOB codes |
-| 6.6.1, 6.6.2, 6.6.3, 6.6.4 | No OOB authentication factor; email magic link is used for verification/reset, not as a login factor |
-| 6.7.1, 6.7.2 | L3 — outside our L2 level |
-| 6.8.1, 6.8.2, 6.8.3 | No external identity provider or federation (JWT is our own session token — see V9) |
 
 ## Deviations
 
