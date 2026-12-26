@@ -36,6 +36,24 @@ Mapped to the Profile Photo Upload API (`docs/scope.md`), ASVS v5.0.0, L1 and L2
 | 1.4.1–1.4.3 | Python managed runtime — no raw memory/pointer handling |
 | 1.5.1 | No XML parsing, so no XXE surface |
 
+## V4 — API and Web Service
+
+| ID | Requirement (short) | Level | How verified | What proves it |
+|---|---|---|---|---|
+| 4.1.1 | Every HTTP response with a body has a `Content-Type` header matching the actual content, including charset (IANA media types) | 1 | Test + code review | JSON responses `application/json; charset=utf-8`; photo response exact `image/png` or `image/jpeg` from server-detected format (never client-supplied); 4xx/5xx bodies also `application/json`; test asserts `Content-Type` on every endpoint |
+| 4.1.2 | Only user-facing browser endpoints auto-redirect HTTP→HTTPS; other services/endpoints do not implement transparent redirects | 2 | Config review + test | API-only, no browser-facing endpoints; TLS terminated at reverse proxy; plain HTTP request to API returns 400/403 or connection error — never 301/302/307/308 |
+| 4.1.3 | HTTP headers set by an intermediary (e.g. `X-Forwarded-*`, `X-Real-IP`, `X-User-ID`) cannot be overridden by the end user | 2 | Code review + test | Identity taken only from JWT `sub`, never from headers; forwarded headers trusted only from configured proxy allowlist (uvicorn `--forwarded-allow-ips`); test: spoofed `X-User-ID` / `X-Forwarded-For` cannot bypass auth or per-IP rate limit |
+| 4.2.1 | All components (LB, proxy, app server) determine HTTP message boundaries consistently per HTTP version to prevent request smuggling (HTTP/1.x: if `Transfer-Encoding` present, `Content-Length` is ignored) | 2 | Config review + test | Single HTTP parser stack (uvicorn h11) behind one reverse proxy; smuggling probes (`Transfer-Encoding: chunked` + `Content-Length`, TE.TE, CL.CL) rejected with 400 by proxy and app alike |
+
+### V4 — Not applicable
+
+| IDs | Reason |
+|---|---|
+| 4.1.4, 4.1.5 | L3 — outside our L2 level |
+| 4.2.2, 4.2.3, 4.2.4, 4.2.5 | L3 — outside our L2 level |
+| 4.3.1, 4.3.2 | No GraphQL — REST API only |
+| 4.4.1, 4.4.2, 4.4.3, 4.4.4 | No WebSocket communication — request/response REST API only |
+
 ## V5 — File Handling
 
 | ID | Requirement (short) | Level | How verified | What proves it |
