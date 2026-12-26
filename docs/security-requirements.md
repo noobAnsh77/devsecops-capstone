@@ -75,6 +75,71 @@ Mapped to the Profile Photo Upload API (`docs/scope.md`), ASVS v5.0.0, L1 and L2
 | 6.4.1 | System-generated activation codes/magic links are securely random (CSPRNG), expire after a short time or after use, and cannot become the long-term password | 1 | Test + code review | `secrets.token_urlsafe(32)`; 600 s expiry; single-use; reissue invalidates old token |
 | 6.4.2 | No password hints or knowledge-based authentication (secret questions) | 1 | Code review | Feature not implemented |
 | 6.4.3 | Secure forgot-password reset process that does not bypass enabled MFA | 2 | Test | `/api/xe/forget` → magic link → `/api/xe/newpasswd`; single-use 600 s token; old token invalidated |
+## V7 — Session Management
+
+| ID | Requirement (short) | Level | How verified | What proves it |
+|---|---|---|---|---|
+| 7.1.1 | Session inactivity timeout and absolute maximum session lifetime are documented and justified | 2 | Documentation review | `docs/scope.md` Rules — session lifetime rule (inactivity 30 min, absolute max 30 min) |
+| 7.1.2 | Documentation defines max concurrent sessions per account and behaviour when the limit is reached | 2 | Documentation review | `docs/scope.md` Rules — one active session per account; new login invalidates old JWT (401) |
+| 7.2.1 | All session token verification is performed by a trusted backend service | 1 | Code review | FastAPI dependency verifies JWT signature and expiry server-side on every protected route; client-side claims never trusted |
+| 7.2.2 | Session tokens are dynamically generated (self-contained or reference), not static API secrets/keys | 1 | Code review | JWT issued per login, signed with server secret; no static API keys |
+| 7.2.3 | Reference tokens are unique, generated with CSPRNG, at least 128 bits of entropy | 1 | Code review + test | Magic-link/reset tokens from `secrets.token_urlsafe(32)` (256 bits), stored hashed |
+| 7.2.4 | New session token generated on authentication; the current session token is terminated | 1 | Test | Login issues new JWT; single-session rule invalidates previous JWT → 401 |
+| 7.3.1 | Inactivity timeout enforces re-authentication per documented security decisions | 2 | Test | Documented inactivity timeout = 30 min; expired JWT → 401 |
+| 7.3.2 | Absolute maximum session lifetime enforces re-authentication per documented security decisions | 2 | Test | `exp = iat + 30 min`; token after 30 min → 401 |
+| 7.4.1 | On termination (logout/expiry) any further use of the session is disallowed; self-contained tokens use a revocation list / per-user cutoff | 1 | Test + code review | `token_version` bump on logout; old JWT → 401 |
+| 7.4.3 | Option to terminate all other active sessions after password change or reset | 2 | Test | Password reset/change bumps `token_version`; existing JWT → 401 |
+
+### V7 — Not applicable
+
+| IDs | Reason |
+|---|---|
+| 7.1.3 | No federated identity/SSO — single local identity system |
+| 7.4.2 | No account disable/delete feature in scope |
+| 7.4.4 | No authenticated UI pages; API provides `POST /api/xe/me/logout` |
+| 7.4.5 | No admin role or admin interface in scope |
+| 7.5.1 | No endpoints to modify email/phone/MFA/recovery attributes |
+| 7.5.2 | Single concurrent session — logout terminates the only session |
+| 7.5.3 | L3 — outside our L2 level |
+| 7.6.1, 7.6.2 | No federation / IdP |
+
+## V8 — Authorization
+
+| ID | Requirement (short) | Level | How verified | What proves it |
+|---|---|---|---|---|
+| 8.1.1 | Authorization documentation defines rules for function-level and data-specific access based on permissions and resource attributes | 1 | Documentation review | `docs/scope.md` Actors + Rules — ownership rule, identity from JWT only, no cross-user access |
+| 8.1.2 | Authorization documentation defines field-level access rules (read/write) based on permissions and resource attributes | 2 | Documentation review | `docs/scope.md` Data section + response models — only own photo fields returned; no `user_id`/hash exposed |
+| 8.2.1 | Function-level access restricted to consumers with explicit permissions | 1 | Test | No JWT → 401 on `/api/xe/me`, `/api/xe/me/photo`, `/api/xe/me/logout`; anonymous limited to register/login/verify/forget |
+| 8.2.2 | Data-specific access restricted to consumers with explicit permission to specific data items (IDOR/BOLA) | 1 | Test | No IDs in URLs; user identity from JWT `sub`; user A cannot read/modify user B's photo |
+| 8.2.3 | Field-level access restricted to consumers with explicit permission to specific fields (BOPLA) | 2 | Test + code review | Response models expose only allowed fields (content_type, file_size, photo); password_hash, token hashes never serialized |
+| 8.3.1 | Authorization rules enforced at a trusted service layer, not client-side controls | 1 | Code review | Ownership check in FastAPI server dependency; DB query always filtered by `user_id` from JWT |
+
+### V8 — Not applicable
+
+| IDs | Reason |
+|---|---|
+| 8.1.3, 8.1.4 | L3 — outside our L2 level |
+| 8.2.4 | L3 — outside our L2 level |
+| 8.3.2, 8.3.3 | L3 — outside our L2 level |
+| 8.4.1 | Single-tenant application — no multi-tenant cross-tenant access |
+| 8.4.2 | L3 — outside our L2 level |
+
+## V9 — Self-contained Tokens
+
+| ID | Requirement (short) | Level | How verified | What proves it |
+|---|---|---|---|---|
+| 9.1.1 | Self-contained tokens validated using their digital signature or MAC before the contents are accepted | 1 | Code review + test | PyJWT `decode` verifies signature with server key; tampered token → 401 |
+| 9.1.2 | Only algorithms on an allowlist can create and verify tokens; the `none` algorithm is not allowed | 1 | Code review + test | `algorithms=["HS256"]` allowlist; token with `alg=none` rejected |
+| 9.1.3 | Key material for token validation comes from trusted preconfigured sources; `jku`/`x5u`/`jwk` headers validated against an allowlist | 1 | Code review + test | Server-side key only; token with `jku`/`jwk` header pointing elsewhere rejected |
+| 9.2.1 | Token accepted only within its validity time span (`nbf`/`exp` verified) | 1 | Test | `exp` verified; expired token → 401 |
+| 9.2.2 | Receiving service validates token is the correct type and intended for the purpose | 2 | Code review | Access token claim (`type=access`, `purpose=session`); magic-link token never accepted as JWT |
+| 9.2.3 | Service accepts only tokens intended for use with that service (audience validated) | 2 | Code review + test | `aud` claim checked against configured audience; wrong `aud` → 401 |
+
+### V9 — Not applicable
+
+| IDs | Reason |
+|---|---|
+| 9.2.4 | Single issuer with single audience — no shared private key across audiences |
 
 ### V6 — Not applicable
 
