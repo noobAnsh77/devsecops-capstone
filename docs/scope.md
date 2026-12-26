@@ -42,6 +42,10 @@ An API that allows users to register with email verification, log in, and upload
 - Ownership validation must be performed server-side for all profile photo operations.
 - Users must not be able to access or perform any CRUD operations on another user's data.
 - Rate limits: login, register, forget, and verify must be limited per IP and per email (e.g. 5–10 requests/min). Token attempts must be capped per IP/email. JWT-protected endpoints must also be rate-limited per authenticated user.
+- Only one active session per account: a new login invalidates any previously issued JWT; the old token returns 401.
+- Session lifetime: inactivity timeout is 30 minutes and absolute maximum session lifetime is 30 minutes; JWTs expire 30 minutes after issue and are never refreshed.
+- Password reset or password change invalidates all existing sessions (token version increment). Logout immediately revokes the current JWT.
+
 
 ## Data
 user_id, name, email, password_hash, photo file, object key (server-generated UUID — client filename never stored), content_type, file_size, created_at/updated_at, account_status, verified_at, verification/reset token hash + expiry, JWT.
